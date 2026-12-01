@@ -1,1 +1,346 @@
-<!doctype html><meta charset="utf-8"><title>BYF Karşılaştırma</title><p>Hazırlanıyor…</p>
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BYF Karşılaştırma — Osmanlı Portföy</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d2330;--mute:#6b7280;--line:#e5e2dc;--acc:#8a1c2b;--acc2:#f6e7e9;--pos:#127a46;--neg:#b42318;--chip:#efede8}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{width:36px;height:36px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font-weight:700;letter-spacing:.5px}
+header h1{font-size:19px;margin:0;font-weight:650}
+header .meta{color:#c8ccd4;font-size:12.5px}
+header .sp{flex:1}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:7px 12px;cursor:pointer}
+header button{background:transparent;color:#fff;border-color:#4b5262}
+header button:hover{background:#2c3342}
+main{max-width:1320px;margin:0 auto;padding:20px 28px 60px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:8px 14px;border-radius:999px;background:var(--chip);border:1px solid transparent;cursor:pointer;font-weight:550}
+.tab.on{background:var(--ink);color:#fff}
+.tab small{opacity:.65;font-weight:500;margin-left:4px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;color:var(--mute);font-size:13px}
+.bar input[type=search]{padding:7px 10px;border:1px solid var(--line);border-radius:7px;min-width:220px;font:inherit}
+.bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden}
+.card>.hd{padding:14px 18px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.card h2{font-size:16.5px;margin:0}
+.card .sub{color:var(--mute);font-size:12.5px}
+.card .bd{padding:4px 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #f0eee9}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600;cursor:pointer;user-select:none;background:#fbfaf8}
+th:first-child,td:first-child{text-align:left;padding-left:18px}
+td:last-child,th:last-child{padding-right:18px}
+tr.osm td{background:var(--acc2)}
+tr.osm td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.kod{font-weight:650}
+.kur{color:var(--mute);font-size:12px;margin-left:6px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.best{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.na{color:#c2c5cc}
+.sec{padding:12px 18px 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sec h3{font-size:13px;margin:0;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:4px 10px;font-size:12px;background:#fff}
+.seg button.on{background:var(--ink);color:#fff}
+.chart{padding:4px 18px 8px}
+.chart svg{width:100%;height:220px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:0 18px 6px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+details{border-top:1px solid var(--line)}
+details>summary{padding:11px 18px;cursor:pointer;font-weight:600;font-size:13.5px;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::before{content:"▸";color:var(--mute)}
+details[open]>summary::before{content:"▾"}
+details>summary .sub{font-weight:400}
+.mx td.w{min-width:64px}
+.heat{position:relative}
+.mx td.dev{font-weight:600}
+.mx tr.grp td{background:#fbfaf8;font-weight:600;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.note{color:var(--mute);font-size:12px;padding:6px 18px 10px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:6px 18px 12px}
+.kv div{background:#fbfaf8;border:1px solid #f0eee9;border-radius:8px;padding:8px 10px}
+.kv b{display:block;font-size:16px}
+.kv span{color:var(--mute);font-size:11.5px}
+.warn{background:#fff7e6;border:1px solid #f3d9a4;color:#7a5600;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+footer{color:var(--mute);font-size:12px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">OP</div>
+  <div><h1>BYF Karşılaştırma</h1><div class="meta" id="meta">Yükleniyor…</div></div>
+  <div class="sp"></div>
+  <button id="xls">Excel'e indir</button>
+</header>
+<main>
+  <div id="uyari"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="bar">
+    <input type="search" id="ara" placeholder="Fon kodu, kurucu ya da endeks ara">
+    <label><input type="checkbox" id="rakipli"> Sadece birden fazla fonun izlediği endeksler</label>
+    <label><input type="checkbox" id="osm"> Sadece Osmanlı'nın olduğu endeksler</label>
+  </div>
+  <div id="icerik"><div class="empty">Veriler yükleniyor…</div></div>
+</main>
+<footer>Getiri, fiyat, büyüklük ve yatırımcı sayısı: TEFAS · Fon içerikleri: KAP Portföy Dağılım Raporları · 1 haftalık getiri TEFAS günlük fiyatlarından hesaplanır.</footer>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+<script>
+const DONEMLER = ["1H", "1A", "3A", "6A", "YB", "1Y"];
+const DONEM_AD = { "1H": "1 hafta", "1A": "1 ay", "3A": "3 ay", "6A": "6 ay", "YB": "Yılbaşı", "1Y": "1 yıl" };
+const TUR_SIRA = ["Tümü", "Hisse endeksleri", "Kıymetli maden", "Para piyasası (TLREF)", "Döviz", "Diğer"];
+const RENK = ["#8a1c2b", "#1f5fa8", "#d08a12", "#2e8b57", "#7b4fb0", "#4b5563", "#c0507a", "#0f8a8a"];
+const DAGILIM_ADLARI = { hs: "Hisse senedi", yhs: "Yabancı hisse", dt: "Devlet tahvili", hb: "Hazine bonosu", fb: "Finansman bonosu", ost: "Özel sektör tahvili", bb: "Banka bonosu", eut: "Eurobond", kibd: "Kamu dış borçlanma", osdb: "Özel sektör dış borçlanma", kba: "Kamu iç borç. (döviz)", tpp: "Takasbank para piyasası", bpp: "Borsa para piyasası", r: "Repo", tr: "Ters repo", vm: "Vadeli mevduat", vmtl: "Mevduat (TL)", vmd: "Mevduat (döviz)", vmau: "Mevduat (altın)", kh: "Katılım hesabı", khtl: "Katılım hesabı (TL)", khd: "Katılım hesabı (döviz)", khau: "Katılım hesabı (altın)", kks: "Kamu kira sertifikası", kkstl: "Kamu kira sert. (TL)", kksd: "Kamu kira sert. (döviz)", kksyd: "Kamu yurt dışı kira sert.", osks: "Özel sektör kira sert.", oksyd: "Özel sektör yurt dışı kira sert.", km: "Kıymetli maden", kmbyf: "Kıymetli maden BYF", kmkba: "Kıymetli maden kamu borç.", kmkks: "Kıymetli maden kira sert.", ymk: "Yabancı menkul kıymet", yba: "Yabancı borçlanma aracı", ybkb: "Yabancı kamu borç.", ybosb: "Yabancı özel sektör borç.", ybyf: "Yabancı BYF", fkb: "Fon katılma belgesi", yyf: "Yatırım fonu", byf: "Borsa yatırım fonu", gykb: "Gayrimenkul yat. fonu", gyy: "Gayrimenkul yatırımı", gsykb: "Girişim sermayesi fonu", gsyy: "Girişim sermayesi yatırımı", t: "Türev araçlar", vint: "Vadeli işlem nakit teminatı", gas: "Gayrimenkul sertifikası", vdm: "Varlığa dayalı menkul kıymet", dot: "Döviz ödemeli bono", db: "Döviz ödemeli tahvil", btaa: "Borsa taahhütlü alım", btas: "Borsa taahhütlü satım", d: "Diğer" };
+
+let V = null, F = { g: {} }, aktifTur = "Hisse endeksleri", siralama = {}, grafikDonem = {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nf = (x, d = 2) => x == null || isNaN(x) ? "" : x.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = x => x == null || isNaN(x) ? '<span class="na">–</span>' : `<span class="${x > 0 ? "pos" : x < 0 ? "neg" : ""}">${x > 0 ? "+" : ""}${nf(x)}%</span>`;
+const mn = x => x == null ? "" : x >= 1e9 ? nf(x / 1e9, 2) + " mr" : nf(x / 1e6, 1) + " mn";
+const osmanli = f => /^Osmanlı/i.test(f.kurucu);
+const fold = s => String(s || "").toLocaleUpperCase("tr").replace(/İ/g, "I").replace(/Ş/g, "S").replace(/Ğ/g, "G").replace(/Ü/g, "U").replace(/Ö/g, "O").replace(/Ç/g, "C");
+const trTarih = s => s ? new Date(s).toLocaleDateString("tr-TR", { day: "2-digit", month: "short", year: "numeric" }) : "";
+
+async function yukle() {
+  try {
+    const [v, f] = await Promise.all([fetch("data/byf.json", { cache: "no-cache" }).then(r => r.json()), fetch("data/fiyat.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({ g: {} }))]);
+    V = v; F = f || { g: {} };
+  } catch (e) {
+    $("#icerik").innerHTML = `<div class="empty">Veri henüz oluşmadı. GitHub → Actions → "Verileri güncelle" çalıştıktan birkaç dakika sonra sayfayı yenileyin.</div>`;
+    $("#meta").textContent = "Veri yok";
+    return;
+  }
+  const fon = Object.values(V.fonlar);
+  const icerikli = fon.filter(f => f.icerik?.kalemler?.length).length;
+  $("#meta").textContent = `${fon.length} BYF · fiyat tarihi ${trTarih(V.fiyatTarihi)} · ${icerikli} fonun içeriği KAP'tan okundu · güncelleme ${new Date(V.guncelleme).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}`;
+  if (V.kapHata) $("#uyari").innerHTML = `<div class="warn">KAP'a son güncellemede ulaşılamadı (${esc(V.kapHata)}). İçerikler önceki okumadan gösteriliyor.</div>`;
+  ciz();
+}
+
+function gruplar() {
+  const q = fold($("#ara").value.trim());
+  const G = {};
+  for (const f of Object.values(V.fonlar)) {
+    if (aktifTur !== "Tümü" && f.tur !== aktifTur) continue;
+    (G[f.endeks] ||= { endeks: f.endeks, tur: f.tur, fonlar: [] }).fonlar.push(f);
+  }
+  let L = Object.values(G);
+  if (q) L = L.filter(g => fold(g.endeks).includes(q) || g.fonlar.some(f => fold(f.kod + " " + f.kurucu + " " + f.unvan).includes(q)));
+  if ($("#rakipli").checked) L = L.filter(g => g.fonlar.length > 1);
+  if ($("#osm").checked) L = L.filter(g => g.fonlar.some(osmanli));
+  for (const g of L) g.fonlar.sort((a, b) => (b.buyukluk || 0) - (a.buyukluk || 0));
+  L.sort((a, b) => b.fonlar.length - a.fonlar.length || b.fonlar.reduce((s, f) => s + (f.buyukluk || 0), 0) - a.fonlar.reduce((s, f) => s + (f.buyukluk || 0), 0));
+  return L;
+}
+
+function sekmeler() {
+  const say = {};
+  for (const f of Object.values(V.fonlar)) { say[f.tur] = (say[f.tur] || 0) + 1; say["Tümü"] = (say["Tümü"] || 0) + 1; }
+  $("#tabs").innerHTML = TUR_SIRA.filter(t => say[t]).map(t => `<span class="tab ${t === aktifTur ? "on" : ""}" data-t="${esc(t)}">${esc(t)}<small>${say[t]}</small></span>`).join("");
+}
+
+function ciz() {
+  sekmeler();
+  if (aktifTur === "Tümü") { $("#icerik").innerHTML = tumTablo(); bagla(); return; }
+  const L = gruplar();
+  $("#icerik").innerHTML = L.length ? L.map(kart).join("") : `<div class="empty">Filtreye uyan endeks yok.</div>`;
+  bagla();
+}
+
+// ---------- getiri tablosu ----------
+function getiriTablo(fonlar, id, endeksSutunu = false) {
+  const s = siralama[id];
+  const L = [...fonlar];
+  if (s) L.sort((a, b) => { const va = deger(a, s.k), vb = deger(b, s.k); return (va == null) - (vb == null) || (typeof va === "string" ? va.localeCompare(vb, "tr") : (vb - va)) * s.y; });
+  const enIyi = {};
+  if (fonlar.length > 1) for (const d of DONEMLER) { const v = fonlar.map(f => f.getiri?.[d]).filter(x => x != null); if (v.length > 1) enIyi[d] = Math.max(...v); }
+  const th = (k, t) => `<th data-s="${k}" data-id="${id}">${t}${s?.k === k ? (s.y > 0 ? " ↓" : " ↑") : ""}</th>`;
+  return `<div class="scroll"><table><thead><tr>${th("kod", "Fon")}${endeksSutunu ? th("endeks", "Endeks") : ""}${th("buyukluk", "Büyüklük (TL)")}${th("yatirimci", "Yatırımcı")}${th("fiyat", "Fiyat")}${DONEMLER.map(d => th(d, DONEM_AD[d])).join("")}${th("risk", "Risk")}</tr></thead><tbody>${L.map(f => `
+    <tr class="${osmanli(f) ? "osm" : ""}" title="${esc(f.unvan)}"><td><span class="kod">${esc(f.kod)}</span><span class="kur">${esc(f.kurucu)}</span></td>${endeksSutunu ? `<td style="text-align:left">${esc(f.endeks)}</td>` : ""}<td>${mn(f.buyukluk)}</td><td>${f.yatirimci != null ? f.yatirimci.toLocaleString("tr-TR") : ""}</td><td>${nf(f.fiyat, 4)}</td>${DONEMLER.map(d => `<td class="${enIyi[d] != null && f.getiri?.[d] === enIyi[d] ? "best" : ""}">${pct(f.getiri?.[d])}</td>`).join("")}<td>${f.risk ?? ""}</td></tr>`).join("")}</tbody></table></div>`;
+}
+const deger = (f, k) => DONEMLER.includes(k) ? f.getiri?.[k] : k === "kod" ? f.kod : k === "endeks" ? f.endeks : f[k];
+
+function tumTablo() {
+  const q = fold($("#ara").value.trim());
+  let L = Object.values(V.fonlar);
+  if (q) L = L.filter(f => fold(f.kod + " " + f.kurucu + " " + f.unvan + " " + f.endeks).includes(q));
+  if ($("#osm").checked) L = L.filter(osmanli);
+  if (!siralama.tum) siralama.tum = { k: "1A", y: 1 };
+  return `<div class="card"><div class="hd"><h2>Tüm BYF'ler</h2><span class="sub">${L.length} fon · sütun başlığına tıklayarak sıralayın</span></div><div class="bd">${getiriTablo(L, "tum", true)}</div></div>`;
+}
+
+// ---------- fiyat grafiği ----------
+function grafik(fonlar, id) {
+  const tar = Object.keys(F.g || {}).sort();
+  if (tar.length < 5) return "";
+  const d = grafikDonem[id] || "6A";
+  const gun = { "1A": 31, "3A": 92, "6A": 183, "1Y": 366 }[d];
+  const bas = new Date(new Date(tar[tar.length - 1]).getTime() - gun * 864e5).toISOString().slice(0, 10);
+  const T = tar.filter(t => t >= bas);
+  const seri = fonlar.map((f, i) => {
+    const pts = T.map(t => [t, F.g[t]?.[f.kod]]).filter(p => p[1] != null);
+    if (pts.length < 2) return null;
+    const b0 = pts[0][1];
+    return { f, renk: RENK[i % RENK.length], pts: pts.map(([t, v]) => [t, (v / b0 - 1) * 100]) };
+  }).filter(Boolean);
+  if (!seri.length) return "";
+  const W = 1000, H = 220, pl = 46, pr = 10, pt = 10, pb = 22;
+  const all = seri.flatMap(s => s.pts.map(p => p[1]));
+  let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < 1) hi += 1;
+  const xi = t => pl + (T.indexOf(t) / Math.max(1, T.length - 1)) * (W - pl - pr);
+  const yi = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  const adim = (hi - lo) / 4;
+  const ticks = [0, 1, 2, 3, 4].map(i => lo + i * adim);
+  const xt = [0, Math.floor(T.length / 2), T.length - 1].map(i => T[i]);
+  const svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${yi(v)}" y2="${yi(v)}" stroke="#eee" vector-effect="non-scaling-stroke"/><text x="${pl - 6}" y="${yi(v) + 4}" font-size="11" text-anchor="end" fill="#8a8f99">${nf(v, 0)}%</text>`).join("")}
+    <line x1="${pl}" x2="${W - pr}" y1="${yi(0)}" y2="${yi(0)}" stroke="#bbb" vector-effect="non-scaling-stroke"/>
+    ${xt.map((t, i) => `<text x="${xi(t)}" y="${H - 5}" font-size="11" fill="#8a8f99" text-anchor="${["start", "middle", "end"][i]}">${trTarih(t)}</text>`).join("")}
+    ${seri.map(s => `<polyline fill="none" stroke="${s.renk}" stroke-width="${osmanli(s.f) ? 2.6 : 1.6}" vector-effect="non-scaling-stroke" points="${s.pts.map(([t, v]) => `${xi(t).toFixed(1)},${yi(v).toFixed(1)}`).join(" ")}"/>`).join("")}
+  </svg>`;
+  return `<div class="sec"><h3>Fiyat performansı</h3><div class="seg">${["1A", "3A", "6A", "1Y"].map(x => `<button data-g="${id}" data-d="${x}" class="${x === d ? "on" : ""}">${x}</button>`).join("")}</div></div>
+    <div class="chart">${svg}</div>
+    <div class="legend">${seri.map(s => `<span><i style="background:${s.renk}"></i>${esc(s.f.kod)} ${pct(s.pts[s.pts.length - 1][1])}</span>`).join("")}</div>`;
+}
+
+// ---------- içerik karşılaştırma ----------
+const HISSE = t => { const x = fold(t); return /HISSE|PAY SENED/.test(x) && !/FON|BYF|BORSA Y/.test(x); };
+const TUREV = t => /VIOP|VADELI ISLEM SOZ|OPSIYON|FORWARD|SWAP/.test(fold(t)) && !/TEMINAT/.test(fold(t));
+function kalemAnahtar(k) {
+  const [isin, kod, ad, tur] = k;
+  if (HISSE(tur)) return { a: "h:" + (kod || isin || ad), ad: kod || ad, uzun: ad, hisse: true };
+  const tt = String(tur || "Diğer").replace(/\s+/g, " ").trim();
+  return { a: "t:" + fold(tt), ad: tt, uzun: tt, hisse: false };
+}
+function icerikMatris(fonlar) {
+  const satir = {}, ozet = {};
+  for (const f of fonlar) {
+    const K = f.icerik?.kalemler || [];
+    const o = ozet[f.kod] = { n: 0, hisse: 0, diger: 0, top10: 0, toplam: f.icerik?.toplamOran, donem: f.icerik?.donem, yayin: f.icerik?.yayin, kalite: f.icerik?.kalite, var: K.length > 0 };
+    const hisseW = [];
+    for (const k of K) {
+      if (TUREV(k[3])) continue;
+      const w = +k[4] || 0;
+      const a = kalemAnahtar(k);
+      const r = satir[a.a] ||= { ...a, w: {} };
+      r.w[f.kod] = (r.w[f.kod] || 0) + w;
+      if (a.hisse) { o.n++; o.hisse += w; hisseW.push(w); } else o.diger += w;
+    }
+    o.top10 = hisseW.sort((a, b) => b - a).slice(0, 10).reduce((s, x) => s + x, 0);
+  }
+  const var_ = fonlar.filter(f => ozet[f.kod].var);
+  const rows = Object.values(satir).map(r => {
+    const v = var_.map(f => r.w[f.kod] || 0);
+    r.ort = v.reduce((s, x) => s + x, 0) / Math.max(1, v.length);
+    r.fark = v.length > 1 ? Math.max(...v) - Math.min(...v) : 0;
+    return r;
+  });
+  // Örtüşme: iki fonun ortak hisselerinde küçük ağırlıkların toplamı (hisse kısmı %100'e ölçeklenerek)
+  const ort = {};
+  for (const a of var_) for (const b of var_) {
+    if (a.kod >= b.kod) continue;
+    let s = 0;
+    for (const r of rows) if (r.hisse) s += Math.min((r.w[a.kod] || 0) / (ozet[a.kod].hisse || 1), (r.w[b.kod] || 0) / (ozet[b.kod].hisse || 1));
+    ort[a.kod + "|" + b.kod] = s * 100;
+  }
+  return { rows, ozet, var_, ort };
+}
+
+function icerikBolumu(g, id) {
+  const fonlar = g.fonlar;
+  const { rows, ozet, var_, ort } = icerikMatris(fonlar);
+  const dag = dagilimTablo(fonlar);
+  if (!var_.length) return dag ? `<details><summary>Varlık dağılımı <span class="sub">TEFAS günlük</span></summary>${dag}</details>` : `<div class="note">Bu endeksteki fonların KAP portföy raporu henüz okunamadı.</div>`;
+  const hisseRows = rows.filter(r => r.hisse).sort((a, b) => b.ort - a.ort);
+  const digerRows = rows.filter(r => !r.hisse).sort((a, b) => b.ort - a.ort);
+  const cols = fonlar;
+  const hucre = (r, f) => {
+    if (!ozet[f.kod].var) return `<td class="w na">–</td>`;
+    const w = r.w[f.kod] || 0;
+    const sapma = w - r.ort;
+    const a = Math.min(0.55, Math.abs(sapma) / 4);
+    const bg = var_.length > 1 && Math.abs(sapma) >= 0.25 ? `background:${sapma > 0 ? `rgba(18,122,70,${a})` : `rgba(180,35,24,${a})`}` : "";
+    return `<td class="w" style="${bg}">${w ? nf(w) : '<span class="na">0</span>'}</td>`;
+  };
+  const sat = r => `<tr title="${esc(r.uzun)}"><td>${esc(r.ad)}</td>${cols.map(f => hucre(r, f)).join("")}${var_.length > 1 ? `<td>${nf(r.ort)}</td><td class="dev">${nf(r.fark)}</td>` : ""}</tr>`;
+  const ozetSat = (ad, fn) => `<tr><td>${ad}</td>${cols.map(f => `<td>${ozet[f.kod].var ? fn(ozet[f.kod], f) : '<span class="na">–</span>'}</td>`).join("")}${var_.length > 1 ? "<td></td><td></td>" : ""}</tr>`;
+  const ortaklik = Object.entries(ort).map(([k, v]) => { const [a, b] = k.split("|"); return `<div><b>%${nf(v, 1)}</b><span>${esc(a)} ↔ ${esc(b)} hisse örtüşmesi</span></div>`; }).join("");
+  const enSon = Math.max(...var_.map(f => new Date(f.icerik.yayin || 0).getTime()));
+  return `<details ${fonlar.length > 1 ? "open" : ""}><summary>İçerik karşılaştırması <span class="sub">KAP portföy dağılım raporu · ${hisseRows.length} hisse · son rapor ${trTarih(enSon)}</span></summary>
+    ${ortaklik ? `<div class="kv">${ortaklik}</div>` : ""}
+    <div class="scroll"><table class="mx"><thead><tr><th>Kalem (% fon değeri)</th>${cols.map(f => `<th>${esc(f.kod)}</th>`).join("")}${var_.length > 1 ? "<th>Ortalama</th><th>Fark (max−min)</th>" : ""}</tr></thead><tbody>
+      ${ozetSat("Rapor dönemi", o => esc(o.donem || trTarih(o.yayin)))}
+      ${ozetSat("Hisse sayısı", o => o.n)}
+      ${ozetSat("Hisse payı", o => nf(o.hisse) + "%")}
+      ${ozetSat("İlk 10 hisse", o => nf(o.top10) + "%")}
+      ${ozetSat("Hisse dışı", o => nf(o.diger) + "%")}
+      ${ozetSat("Okunan toplam", o => `${nf(o.toplam)}%${o.kalite && o.kalite !== "iyi" ? ` <span title="okuma kalitesi">⚠</span>` : ""}`)}
+      ${hisseRows.length ? `<tr class="grp"><td colspan="${cols.length + 3}">Hisseler</td></tr>${hisseRows.map(sat).join("")}` : ""}
+      ${digerRows.length ? `<tr class="grp"><td colspan="${cols.length + 3}">Hisse dışı kalemler</td></tr>${digerRows.map(sat).join("")}` : ""}
+    </tbody></table></div>
+    <div class="note">Renk: kalemin fondaki ağırlığının grup ortalamasından sapması (yeşil fazla, kırmızı eksik). Raporlar farklı tarihli olabilir; dönem satırına bakın.</div>
+    ${dag ? `<details><summary>Varlık dağılımı <span class="sub">TEFAS günlük</span></summary>${dag}</details>` : ""}
+  </details>`;
+}
+
+function dagilimTablo(fonlar) {
+  const ks = new Set();
+  for (const f of fonlar) for (const k of Object.keys(f.dagilim?.d || {})) ks.add(k);
+  if (!ks.size) return "";
+  const K = [...ks].sort((a, b) => fonlar.reduce((s, f) => s + (f.dagilim?.d?.[b] || 0), 0) - fonlar.reduce((s, f) => s + (f.dagilim?.d?.[a] || 0), 0));
+  return `<div class="scroll"><table><thead><tr><th>Varlık sınıfı (%)</th>${fonlar.map(f => `<th>${esc(f.kod)}</th>`).join("")}</tr></thead><tbody>${K.map(k => `<tr><td>${esc(DAGILIM_ADLARI[k] || k)}</td>${fonlar.map(f => `<td>${f.dagilim?.d?.[k] != null ? nf(f.dagilim.d[k]) : '<span class="na">–</span>'}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function kart(g, i) {
+  const id = "g" + i;
+  const top = g.fonlar.reduce((s, f) => s + (f.buyukluk || 0), 0);
+  const osm = g.fonlar.find(osmanli);
+  const pay = osm && top ? ` · Osmanlı payı %${nf((osm.buyukluk || 0) / top * 100, 1)}` : "";
+  return `<div class="card"><div class="hd"><h2>${esc(g.endeks)}</h2><span class="sub">${g.fonlar.length} fon · toplam ${mn(top)} TL${pay}</span></div>
+    <div class="bd">${getiriTablo(g.fonlar, id)}${grafik(g.fonlar, id)}${icerikBolumu(g, id)}</div></div>`;
+}
+
+function bagla() {
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => { aktifTur = t.dataset.t; ciz(); });
+  document.querySelectorAll("th[data-s]").forEach(t => t.onclick = () => {
+    const id = t.dataset.id, k = t.dataset.s, s = siralama[id];
+    siralama[id] = s?.k === k ? { k, y: -s.y } : { k, y: 1 };
+    ciz();
+  });
+  document.querySelectorAll("button[data-g]").forEach(b => b.onclick = () => { grafikDonem[b.dataset.g] = b.dataset.d; ciz(); });
+}
+$("#ara").oninput = ciz; $("#rakipli").onchange = ciz; $("#osm").onchange = ciz;
+
+// ---------- Excel ----------
+$("#xls").onclick = () => {
+  if (!V || !window.XLSX) return;
+  const wb = XLSX.utils.book_new();
+  const fon = Object.values(V.fonlar).sort((a, b) => a.tur.localeCompare(b.tur, "tr") || a.endeks.localeCompare(b.endeks, "tr") || (b.buyukluk || 0) - (a.buyukluk || 0));
+  const ozet = fon.map(f => ({ "Tür": f.tur, "Endeks": f.endeks, "Kod": f.kod, "Kurucu": f.kurucu, "Unvan": f.unvan, "Büyüklük (TL)": f.buyukluk, "Yatırımcı": f.yatirimci, "Fiyat": f.fiyat, ...Object.fromEntries(DONEMLER.map(d => [DONEM_AD[d] + " (%)", f.getiri?.[d] ?? null])), "Risk": f.risk, "İçerik rapor dönemi": f.icerik?.donem || "", "İçerik yayın": f.icerik?.yayin || "" }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ozet), "Getiriler");
+  const kalem = [];
+  for (const f of fon) for (const k of f.icerik?.kalemler || []) kalem.push({ "Endeks": f.endeks, "Fon": f.kod, "Kurucu": f.kurucu, "ISIN": k[0], "Kod": k[1], "Ad": k[2], "Tür": k[3], "Oran (%)": k[4], "Değer (TL)": k[5], "Rapor": f.icerik.donem });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kalem), "İçerikler");
+  // Endeks bazında hisse karşılaştırma
+  const G = {};
+  for (const f of fon) (G[f.endeks] ||= []).push(f);
+  const mx = [];
+  for (const [e, L] of Object.entries(G)) {
+    if (!L.some(f => f.icerik?.kalemler?.length)) continue;
+    const { rows } = icerikMatris(L);
+    for (const r of rows.filter(r => r.hisse).sort((a, b) => b.ort - a.ort)) mx.push({ "Endeks": e, "Hisse": r.ad, ...Object.fromEntries(L.map(f => [f.kod, +(r.w[f.kod] || 0).toFixed(4)])), "Ortalama": +r.ort.toFixed(4), "Fark": +r.fark.toFixed(4) });
+  }
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mx), "Hisse karşılaştırma");
+  XLSX.writeFile(wb, `BYF_karsilastirma_${(V.fiyatTarihi || "").slice(0, 10)}.xlsx`);
+};
+
+yukle();
+</script>
+</body>
+</html>
