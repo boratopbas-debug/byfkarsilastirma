@@ -1,0 +1,9 @@
+{
+  "name": "byf-karsilastirma-veri",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pdfjs-dist": "4.10.38",
+    "xlsx": "0.18.5"
+  }
+}

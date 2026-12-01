@@ -1,0 +1,39 @@
+name: Verileri güncelle
+# TEFAS (getiri, fiyat, büyüklük) ve KAP (portföy dağılım raporları) verisini çeker,
+# public/data/*.json'a yazar ve repoya kaydeder. Netlify her kayıtta siteyi yeniden yayınlar.
+on:
+  schedule:
+    - cron: "23 7,16 * * 1-5"   # hafta içi 10:23 ve 19:23 İstanbul
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["pipeline/**", ".github/workflows/veri.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: veri
+  cancel-in-progress: false
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: pipeline/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: pipeline
+      - name: Veriyi çek
+        run: node pipeline/update.mjs
+      - name: Kaydet
+        run: |
+          git add public/data
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Veri güncellendi"
+          git pull --rebase -q origin "${GITHUB_REF_NAME}"
+          git push
