@@ -25,7 +25,8 @@ const FIYAT_GUN = +(process.env.FIYAT_GUN || 400);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ymd = d => d.toISOString().slice(0, 10);
 const compact = d => ymd(d).replace(/-/g, "");
-const log = (...a) => console.log(...a);
+const LOG = [];
+const log = (...a) => { console.log(...a); LOG.push(a.map(String).join(" ")); };
 const readJson = (f, def) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return def; } };
 
 async function req(url, opts = {}) {
@@ -73,6 +74,7 @@ const tarihAl = x => String(x.tarih || "").slice(0, 10).replace(/^(\d{2})\.(\d{2
 // Belirli bir tarih aralığındaki günlük fiyatlar → { "YYYY-MM-DD": { KOD: fiyat } }
 async function tefasFiyatAraligi(bas, bit) {
   const list = await tefasPost("fonGnlBlgSiraliGetir", gnlBody(compact(bas), compact(bit)));
+  if (!globalThis.__ornek && list.length) { globalThis.__ornek = 1; log("TEFAS fiyat satırı örneği:", JSON.stringify(list[0]).slice(0, 300)); }
   const out = {};
   for (const x of list) {
     const t = tarihAl(x), f = fiyatAl(x);
@@ -116,27 +118,43 @@ async function tefasDagilim() {
   return {};
 }
 
-// Fiyat geçmişini güncelle: önceki dosyadaki son tarihten (yoksa FIYAT_GUN gün önceden) bugüne, 60 günlük parçalarla
+// Fiyat geçmişini güncelle: önceki dosyadaki son tarihten (yoksa FIYAT_GUN gün önceden) bugüne.
+// Önce aralık sorgusu denenir; TEFAS aralıkta tek gün döndürürse gün gün sorgulanır (hafta sonları atlanır).
 async function fiyatGecmisi(prev) {
   const g = prev?.g || {};
   const tarihler = Object.keys(g).sort();
   const bugun = new Date();
-  let bas = tarihler.length ? new Date(new Date(tarihler[tarihler.length - 1]).getTime() - 5 * 864e5) : new Date(bugun.getTime() - FIYAT_GUN * 864e5);
-  let parca = 0, hata = 0;
-  while (bas <= bugun) {
-    const bit = new Date(Math.min(bas.getTime() + 59 * 864e5, bugun.getTime()));
-    try {
-      const { out } = await tefasFiyatAraligi(bas, bit);
-      for (const [t, m] of Object.entries(out)) g[t] = { ...(g[t] || {}), ...m };
-      parca++;
-    } catch (e) { hata++; log(`Fiyat ${ymd(bas)}–${ymd(bit)} alınamadı: ${e.message}`); }
-    bas = new Date(bit.getTime() + 864e5);
-    await sleep(400);
+  const bas0 = tarihler.length ? new Date(new Date(tarihler[tarihler.length - 1]).getTime() - 3 * 864e5) : new Date(bugun.getTime() - FIYAT_GUN * 864e5);
+  let aralikCalisiyor = false;
+  try {
+    const { out } = await tefasFiyatAraligi(new Date(bugun.getTime() - 14 * 864e5), bugun);
+    aralikCalisiyor = Object.keys(out).length >= 3;
+    log(`Fiyat aralık sorgusu: ${Object.keys(out).length} gün döndü`);
+  } catch (e) { log("Fiyat aralık sorgusu hatası:", e.message); }
+  let ok = 0, hata = 0;
+  if (aralikCalisiyor) {
+    for (let bas = bas0; bas <= bugun;) {
+      const bit = new Date(Math.min(bas.getTime() + 59 * 864e5, bugun.getTime()));
+      try { const { out } = await tefasFiyatAraligi(bas, bit); for (const [t, m] of Object.entries(out)) g[t] = { ...(g[t] || {}), ...m }; ok++; }
+      catch (e) { hata++; log(`Fiyat ${ymd(bas)}–${ymd(bit)}: ${e.message}`); }
+      bas = new Date(bit.getTime() + 864e5); await sleep(400);
+    }
+  } else {
+    const gunler = [];
+    for (let d = new Date(bugun); d >= bas0; d = new Date(d.getTime() - 864e5)) if (d.getUTCDay() % 6 !== 0 && !g[ymd(d)]) gunler.push(new Date(d));
+    // bugünün verisi gün içinde değişebilir: son 3 günü her seferinde yeniden çek
+    for (let i = 0; i < 3; i++) { const d = new Date(bugun.getTime() - i * 864e5); if (d.getUTCDay() % 6 !== 0 && !gunler.some(x => ymd(x) === ymd(d))) gunler.push(d); }
+    await havuz(gunler, 3, async d => {
+      try { const { out } = await tefasFiyatAraligi(d, d); for (const [t, m] of Object.entries(out)) g[t] = { ...(g[t] || {}), ...m }; ok++; }
+      catch (e) { hata++; }
+      await sleep(250);
+    });
   }
   const esik = ymd(new Date(bugun.getTime() - FIYAT_GUN * 864e5));
   for (const t of Object.keys(g)) if (t < esik) delete g[t];
-  log(`Fiyat geçmişi: ${Object.keys(g).length} gün (${parca} parça, ${hata} hata)`);
-  return { g };
+  log(`Fiyat geçmişi: ${Object.keys(g).length} gün (${ok} istek başarılı, ${hata} hata, yöntem: ${aralikCalisiyor ? "aralık" : "gün gün"})`);
+  const sirali = {}; for (const t of Object.keys(g).sort()) sirali[t] = g[t];
+  return { g: sirali };
 }
 
 // Fiyat geçmişinden getiri: son fiyat / (son tarihten N gün önceki ya da hemen öncesindeki ilk işlem günü fiyatı) − 1
@@ -297,5 +315,6 @@ const veri = {
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(veri));
 fs.writeFileSync(OUT_FIYAT, JSON.stringify(fiyat));
+fs.writeFileSync(path.join(ROOT, "public/data/durum.json"), JSON.stringify({ zaman: veri.guncelleme, log: LOG }, null, 1));
 const icerikli = Object.values(fonlar).filter(f => f.icerik?.kalemler?.length).length;
 log(`Bitti: ${Object.keys(fonlar).length} fon, ${icerikli} fonda içerik (${okunan} yeni okundu), fiyat ${Object.keys(fiyat.g).length} gün`);

@@ -161,8 +161,8 @@ function getiriTablo(fonlar, id, endeksSutunu = false) {
   const enIyi = {};
   if (fonlar.length > 1) for (const d of DONEMLER) { const v = fonlar.map(f => f.getiri?.[d]).filter(x => x != null); if (v.length > 1) enIyi[d] = Math.max(...v); }
   const th = (k, t) => `<th data-s="${k}" data-id="${id}">${t}${s?.k === k ? (s.y > 0 ? " ↓" : " ↑") : ""}</th>`;
-  return `<div class="scroll"><table><thead><tr>${th("kod", "Fon")}${endeksSutunu ? th("endeks", "Endeks") : ""}${th("buyukluk", "Büyüklük (TL)")}${th("yatirimci", "Yatırımcı")}${th("fiyat", "Fiyat")}${DONEMLER.map(d => th(d, DONEM_AD[d])).join("")}${th("risk", "Risk")}</tr></thead><tbody>${L.map(f => `
-    <tr class="${osmanli(f) ? "osm" : ""}" title="${esc(f.unvan)}"><td><span class="kod">${esc(f.kod)}</span><span class="kur">${esc(f.kurucu)}</span></td>${endeksSutunu ? `<td style="text-align:left">${esc(f.endeks)}</td>` : ""}<td>${mn(f.buyukluk)}</td><td>${f.yatirimci != null ? f.yatirimci.toLocaleString("tr-TR") : ""}</td><td>${nf(f.fiyat, 4)}</td>${DONEMLER.map(d => `<td class="${enIyi[d] != null && f.getiri?.[d] === enIyi[d] ? "best" : ""}">${pct(f.getiri?.[d])}</td>`).join("")}<td>${f.risk ?? ""}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="scroll"><table><thead><tr>${th("kod", "Fon")}${endeksSutunu ? th("endeks", "Endeks") : ""}${th("buyukluk", "Büyüklük (TL)")}${th("fiyat", "Fiyat")}${DONEMLER.map(d => th(d, DONEM_AD[d])).join("")}${th("risk", "Risk")}</tr></thead><tbody>${L.map(f => `
+    <tr class="${osmanli(f) ? "osm" : ""}" title="${esc(f.unvan)}"><td><span class="kod">${esc(f.kod)}</span><span class="kur">${esc(f.kurucu)}</span></td>${endeksSutunu ? `<td style="text-align:left">${esc(f.endeks)}</td>` : ""}<td>${mn(f.buyukluk)}</td><td>${nf(f.fiyat, 4)}</td>${DONEMLER.map(d => `<td class="${enIyi[d] != null && f.getiri?.[d] === enIyi[d] ? "best" : ""}">${pct(f.getiri?.[d])}</td>`).join("")}<td>${f.risk ?? ""}</td></tr>`).join("")}</tbody></table></div>`;
 }
 const deger = (f, k) => DONEMLER.includes(k) ? f.getiri?.[k] : k === "kod" ? f.kod : k === "endeks" ? f.endeks : f[k];
 
@@ -214,7 +214,7 @@ const HISSE = t => { const x = fold(t); return /HISSE|PAY SENED/.test(x) && !/FO
 const TUREV = t => /VIOP|VADELI ISLEM SOZ|OPSIYON|FORWARD|SWAP/.test(fold(t)) && !/TEMINAT/.test(fold(t));
 function kalemAnahtar(k) {
   const [isin, kod, ad, tur] = k;
-  if (HISSE(tur)) return { a: "h:" + (kod || isin || ad), ad: kod || ad, uzun: ad, hisse: true };
+  if (HISSE(tur)) { const k2 = String(kod || "").replace(/\.E$/i, ""); return { a: "h:" + (k2 || isin || ad), ad: k2 || ad, uzun: ad, hisse: true }; }
   const tt = String(tur || "Diğer").replace(/\s+/g, " ").trim();
   return { a: "t:" + fold(tt), ad: tt, uzun: tt, hisse: false };
 }
@@ -322,7 +322,7 @@ $("#xls").onclick = () => {
   if (!V || !window.XLSX) return;
   const wb = XLSX.utils.book_new();
   const fon = Object.values(V.fonlar).sort((a, b) => a.tur.localeCompare(b.tur, "tr") || a.endeks.localeCompare(b.endeks, "tr") || (b.buyukluk || 0) - (a.buyukluk || 0));
-  const ozet = fon.map(f => ({ "Tür": f.tur, "Endeks": f.endeks, "Kod": f.kod, "Kurucu": f.kurucu, "Unvan": f.unvan, "Büyüklük (TL)": f.buyukluk, "Yatırımcı": f.yatirimci, "Fiyat": f.fiyat, ...Object.fromEntries(DONEMLER.map(d => [DONEM_AD[d] + " (%)", f.getiri?.[d] ?? null])), "Risk": f.risk, "İçerik rapor dönemi": f.icerik?.donem || "", "İçerik yayın": f.icerik?.yayin || "" }));
+  const ozet = fon.map(f => ({ "Tür": f.tur, "Endeks": f.endeks, "Kod": f.kod, "Kurucu": f.kurucu, "Unvan": f.unvan, "Büyüklük (TL)": f.buyukluk, "Fiyat": f.fiyat, ...Object.fromEntries(DONEMLER.map(d => [DONEM_AD[d] + " (%)", f.getiri?.[d] ?? null])), "Risk": f.risk, "İçerik rapor dönemi": f.icerik?.donem || "", "İçerik yayın": f.icerik?.yayin || "" }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ozet), "Getiriler");
   const kalem = [];
   for (const f of fon) for (const k of f.icerik?.kalemler || []) kalem.push({ "Endeks": f.endeks, "Fon": f.kod, "Kurucu": f.kurucu, "ISIN": k[0], "Kod": k[1], "Ad": k[2], "Tür": k[3], "Oran (%)": k[4], "Değer (TL)": k[5], "Rapor": f.icerik.donem });
