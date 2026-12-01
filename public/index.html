@@ -184,11 +184,13 @@ function grafik(fonlar, id) {
   const gun = { "1A": 31, "3A": 92, "6A": 183, "1Y": 366 }[d];
   const bas = new Date(new Date(tar[tar.length - 1]).getTime() - gun * 864e5).toISOString().slice(0, 10);
   const T = tar.filter(t => t >= bas);
-  const seri = fonlar.map((f, i) => {
+  let ri = 1;
+  const seri = fonlar.map(f => {
+    const i = osmanli(f) ? 0 : ri++;
     const pts = T.map(t => [t, F.g[t]?.[f.kod]]).filter(p => p[1] != null);
     if (pts.length < 2) return null;
     const b0 = pts[0][1];
-    return { f, renk: RENK[i % RENK.length], pts: pts.map(([t, v]) => [t, (v / b0 - 1) * 100]) };
+    return { f, renk: RENK[i % RENK.length], gec: pts[0][0] > T[0] ? pts[0][0] : null, pts: pts.map(([t, v]) => [t, (v / b0 - 1) * 100]) };
   }).filter(Boolean);
   if (!seri.length) return "";
   const W = 1000, H = 220, pl = 46, pr = 10, pt = 10, pb = 22;
@@ -207,7 +209,7 @@ function grafik(fonlar, id) {
   </svg>`;
   return `<div class="sec"><h3>Fiyat performansı</h3><div class="seg">${["1A", "3A", "6A", "1Y"].map(x => `<button data-g="${id}" data-d="${x}" class="${x === d ? "on" : ""}">${x}</button>`).join("")}</div></div>
     <div class="chart">${svg}</div>
-    <div class="legend">${seri.map(s => `<span><i style="background:${s.renk}"></i>${esc(s.f.kod)} ${pct(s.pts[s.pts.length - 1][1])}</span>`).join("")}</div>`;
+    <div class="legend">${seri.map(s => `<span><i style="background:${s.renk}"></i>${esc(s.f.kod)} ${pct(s.pts[s.pts.length - 1][1])}${s.gec ? ` <small>(${trTarih(s.gec)}'den)</small>` : ""}</span>`).join("")}</div>`;
 }
 
 // ---------- içerik karşılaştırma ----------
