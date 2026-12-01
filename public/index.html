@@ -87,7 +87,7 @@ footer{color:var(--mute);font-size:12px;text-align:center;padding:20px}
   </div>
   <div id="icerik"><div class="empty">Veriler yükleniyor…</div></div>
 </main>
-<footer>Getiri, fiyat, büyüklük ve yatırımcı sayısı: TEFAS · Fon içerikleri: KAP Portföy Dağılım Raporları · 1 haftalık getiri TEFAS günlük fiyatlarından hesaplanır · Prim/iskonto: TEFAS borsa bülten fiyatının fon birim fiyatına (NAV) göre farkı.</footer>
+<footer>Getiri, fiyat, büyüklük ve yatırımcı sayısı: TEFAS · Fon içerikleri: KAP Portföy Dağılım Raporları · Getiriler tüm fonlar için aynı son tarihten, TEFAS günlük birim fiyatlarıyla hesaplanır (hücrenin üzerine gelince TEFAS'ın yayınladığı değer görünür) · Prim/iskonto: TEFAS borsa bülten fiyatının fon birim fiyatına (NAV) göre farkı.</footer>
 
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 <script>
@@ -162,7 +162,7 @@ function getiriTablo(fonlar, id, endeksSutunu = false) {
   if (fonlar.length > 1) for (const d of DONEMLER) { const v = fonlar.map(f => f.getiri?.[d]).filter(x => x != null); if (v.length > 1) enIyi[d] = Math.max(...v); }
   const th = (k, t) => `<th data-s="${k}" data-id="${id}">${t}${s?.k === k ? (s.y > 0 ? " ↓" : " ↑") : ""}</th>`;
   return `<div class="scroll"><table><thead><tr>${th("kod", "Fon")}${endeksSutunu ? th("endeks", "Endeks") : ""}${th("buyukluk", "Büyüklük (TL)")}${th("fiyat", "NAV fiyat")}${th("prim", "Borsa fiyatı")}${th("primY", "Prim/iskonto")}${DONEMLER.map(d => th(d, DONEM_AD[d])).join("")}${th("risk", "Risk")}</tr></thead><tbody>${L.map(f => `
-    <tr class="${osmanli(f) ? "osm" : ""}" title="${esc(f.unvan)}"><td><span class="kod">${esc(f.kod)}</span><span class="kur">${esc(f.kurucu)}</span></td>${endeksSutunu ? `<td style="text-align:left">${esc(f.endeks)}</td>` : ""}<td>${mn(f.buyukluk)}</td><td>${nf(f.fiyat, 4)}</td><td>${nf(f.borsaFiyat, 2)}</td><td>${prim(f) == null ? '<span class="na">–</span>' : `<span class="${Math.abs(prim(f)) > 1 ? (prim(f) > 0 ? "pos" : "neg") : ""}">${prim(f) > 0 ? "+" : ""}${nf(prim(f))}%</span>`}</td>${DONEMLER.map(d => `<td class="${enIyi[d] != null && f.getiri?.[d] === enIyi[d] ? "best" : ""}">${pct(f.getiri?.[d])}</td>`).join("")}<td>${f.risk ?? ""}</td></tr>`).join("")}</tbody></table></div>`;
+    <tr class="${osmanli(f) ? "osm" : ""}" title="${esc(f.unvan)}"><td><span class="kod">${esc(f.kod)}</span><span class="kur">${esc(f.kurucu)}</span></td>${endeksSutunu ? `<td style="text-align:left">${esc(f.endeks)}</td>` : ""}<td>${mn(f.buyukluk)}</td><td>${nf(f.fiyat, 4)}</td><td>${nf(f.borsaFiyat, 2)}</td><td>${prim(f) == null ? '<span class="na">–</span>' : `<span class="${Math.abs(prim(f)) > 1 ? (prim(f) > 0 ? "pos" : "neg") : ""}">${prim(f) > 0 ? "+" : ""}${nf(prim(f))}%</span>`}</td>${DONEMLER.map(d => `<td class="${enIyi[d] != null && f.getiri?.[d] === enIyi[d] ? "best" : ""}" title="${f.getiriTefas?.[d] != null ? "TEFAS'ın yayınladığı: " + nf(f.getiriTefas[d]) + "%" : ""}">${pct(f.getiri?.[d])}</td>`).join("")}<td>${f.risk ?? ""}</td></tr>`).join("")}</tbody></table></div>`;
 }
 const prim = f => f.borsaFiyat > 0 && f.fiyat > 0 ? (f.borsaFiyat / f.fiyat - 1) * 100 : null;
 const deger = (f, k) => k === "primY" ? prim(f) : k === "prim" ? f.borsaFiyat : DONEMLER.includes(k) ? f.getiri?.[k] : k === "kod" ? f.kod : k === "endeks" ? f.endeks : f[k];
@@ -324,7 +324,7 @@ $("#xls").onclick = () => {
   if (!V || !window.XLSX) return;
   const wb = XLSX.utils.book_new();
   const fon = Object.values(V.fonlar).sort((a, b) => a.tur.localeCompare(b.tur, "tr") || a.endeks.localeCompare(b.endeks, "tr") || (b.buyukluk || 0) - (a.buyukluk || 0));
-  const ozet = fon.map(f => ({ "Tür": f.tur, "Endeks": f.endeks, "Kod": f.kod, "Kurucu": f.kurucu, "Unvan": f.unvan, "Büyüklük (TL)": f.buyukluk, "NAV fiyat": f.fiyat, "Borsa fiyatı": f.borsaFiyat, "Prim/iskonto (%)": prim(f), ...Object.fromEntries(DONEMLER.map(d => [DONEM_AD[d] + " (%)", f.getiri?.[d] ?? null])), "Risk": f.risk, "İçerik rapor dönemi": f.icerik?.donem || "", "İçerik yayın": f.icerik?.yayin || "" }));
+  const ozet = fon.map(f => ({ "Tür": f.tur, "Endeks": f.endeks, "Kod": f.kod, "Kurucu": f.kurucu, "Unvan": f.unvan, "Büyüklük (TL)": f.buyukluk, "NAV fiyat": f.fiyat, "Borsa fiyatı": f.borsaFiyat, "Prim/iskonto (%)": prim(f), ...Object.fromEntries(DONEMLER.map(d => [DONEM_AD[d] + " (%)", f.getiri?.[d] ?? null])), ...Object.fromEntries(DONEMLER.filter(d => d !== "1H").map(d => ["TEFAS " + DONEM_AD[d] + " (%)", f.getiriTefas?.[d] ?? null])), "Risk": f.risk, "İçerik rapor dönemi": f.icerik?.donem || "", "İçerik yayın": f.icerik?.yayin || "" }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ozet), "Getiriler");
   const kalem = [];
   for (const f of fon) for (const k of f.icerik?.kalemler || []) kalem.push({ "Endeks": f.endeks, "Fon": f.kod, "Kurucu": f.kurucu, "ISIN": k[0], "Kod": k[1], "Ad": k[2], "Tür": k[3], "Oran (%)": k[4], "Değer (TL)": k[5], "Rapor": f.icerik.donem });

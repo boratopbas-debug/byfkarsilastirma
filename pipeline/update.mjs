@@ -135,8 +135,13 @@ async function fiyatGecmisi(prev) {
   } catch (e) { log("Fiyat aralık sorgusu hatası:", e.message); }
   let ok = 0, hata = 0;
   if (aralikCalisiyor) {
-    for (let bas = bas0; bas <= bugun;) {
+    const pencere = new Date(bugun.getTime() - FIYAT_GUN * 864e5);
+    for (let bas = pencere; bas <= bugun;) {
       const bit = new Date(Math.min(bas.getTime() + 13 * 864e5, bugun.getTime()));
+      // parça zaten doluysa (iş günlerinin en az %80'i kayıtlı) ve son parça değilse atla — böylece eski boşluklar da doldurulur
+      let isGunu = 0, kayitli = 0;
+      for (let d = new Date(bas); d <= bit; d = new Date(d.getTime() + 864e5)) if (d.getUTCDay() % 6 !== 0) { isGunu++; if (g[ymd(d)]) kayitli++; }
+      if (bit < new Date(bugun.getTime() - 14 * 864e5) && kayitli >= isGunu * 0.8) { bas = new Date(bit.getTime() + 864e5); continue; }
       try { const { out } = await tefasFiyatAraligi(bas, bit); if (!Object.keys(out).length) log(`Fiyat ${ymd(bas)}–${ymd(bit)}: boş`); for (const [t, m] of Object.entries(out)) g[t] = { ...(g[t] || {}), ...m }; ok++; }
       catch (e) { hata++; log(`Fiyat ${ymd(bas)}–${ymd(bit)}: ${e.message}`); }
       bas = new Date(bit.getTime() + 864e5); await sleep(2500);
@@ -169,9 +174,19 @@ function getiriHesapla(g, kod, gun) {
   while (i >= 0 && t[i] > hedef) i--;
   if (i < 0) return null;
   // 3 günden fazla boşluk varsa (fon henüz yoksa) hesaplama
-  if ((new Date(hedef) - new Date(t[i])) / 864e5 > 5) return null;
+  if ((new Date(hedef) - new Date(t[i])) / 864e5 > 10) return null;
   const p0 = g[t[i]][kod], p1 = g[son][kod];
   return p0 > 0 ? Math.round((p1 / p0 - 1) * 1e6) / 1e4 : null;
+}
+
+function getiriYB(g, kod) {
+  const t = Object.keys(g).filter(d => g[d][kod] != null).sort();
+  if (t.length < 2) return null;
+  const son = t[t.length - 1], yilBasi = `${son.slice(0, 4)}-01-01`;
+  const once = t.filter(d => d < yilBasi);
+  if (!once.length || (new Date(yilBasi) - new Date(once[once.length - 1])) / 864e5 > 6) return null;
+  const p0 = g[once[once.length - 1]][kod];
+  return p0 > 0 ? Math.round((g[son][kod] / p0 - 1) * 1e6) / 1e4 : null;
 }
 
 // ---------- KAP ----------
@@ -278,7 +293,10 @@ const [genel, dagilim, fiyat] = await Promise.all([
 
 for (const [k, f] of Object.entries(fonlar)) {
   Object.assign(f, genel[k] || {});
-  f.getiri["1H"] = getiriHesapla(fiyat.g, k, 7);
+  // Tüm dönemler aynı fiyat serisinden ve aynı son tarihten hesaplanır; seri yetmezse TEFAS'ın verdiği değer kullanılır
+  f.getiriTefas = { ...f.getiri };
+  const hes = { "1H": getiriHesapla(fiyat.g, k, 7), "1A": getiriHesapla(fiyat.g, k, 30), "3A": getiriHesapla(fiyat.g, k, 91), "6A": getiriHesapla(fiyat.g, k, 182), "1Y": getiriHesapla(fiyat.g, k, 365), "YB": getiriYB(fiyat.g, k) };
+  for (const [d, v] of Object.entries(hes)) if (v != null) f.getiri[d] = v; else if (d === "1H") f.getiri[d] = null;
   if (dagilim[k]) f.dagilim = dagilim[k];
 }
 
