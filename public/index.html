@@ -230,8 +230,9 @@ function icerikMatris(fonlar) {
       const a = kalemAnahtar(k);
       const r = satir[a.a] ||= { ...a, w: {} };
       r.w[f.kod] = (r.w[f.kod] || 0) + w;
-      if (a.hisse) { o.n++; o.hisse += w; hisseW.push(w); } else o.diger += w;
+      if (a.hisse) o.hisse += w; else o.diger += w;
     }
+    for (const r of Object.values(satir)) if (r.hisse && (r.w[f.kod] || 0) > 0) { o.n++; hisseW.push(r.w[f.kod]); }
     o.top10 = hisseW.sort((a, b) => b - a).slice(0, 10).reduce((s, x) => s + x, 0);
   }
   const var_ = fonlar.filter(f => ozet[f.kod].var);
@@ -272,7 +273,7 @@ function icerikBolumu(g, id) {
   const ozetSat = (ad, fn) => `<tr><td>${ad}</td>${cols.map(f => `<td>${ozet[f.kod].var ? fn(ozet[f.kod], f) : '<span class="na">–</span>'}</td>`).join("")}${var_.length > 1 ? "<td></td><td></td>" : ""}</tr>`;
   const ortaklik = Object.entries(ort).map(([k, v]) => { const [a, b] = k.split("|"); return `<div><b>%${nf(v, 1)}</b><span>${esc(a)} ↔ ${esc(b)} hisse örtüşmesi</span></div>`; }).join("");
   const enSon = Math.max(...var_.map(f => new Date(f.icerik.yayin || 0).getTime()));
-  return `<details ${fonlar.length > 1 ? "open" : ""}><summary>İçerik karşılaştırması <span class="sub">KAP portföy dağılım raporu · ${hisseRows.length} hisse · son rapor ${trTarih(enSon)}</span></summary>
+  return `<details><summary>İçerik karşılaştırması <span class="sub">KAP portföy dağılım raporu · ${hisseRows.length} hisse · son rapor ${trTarih(enSon)}</span></summary>
     ${ortaklik ? `<div class="kv">${ortaklik}</div>` : ""}
     <div class="scroll"><table class="mx"><thead><tr><th>Kalem (% fon değeri)</th>${cols.map(f => `<th>${esc(f.kod)}</th>`).join("")}${var_.length > 1 ? "<th>Ortalama</th><th>Fark (max−min)</th>" : ""}</tr></thead><tbody>
       ${ozetSat("Rapor dönemi", o => esc(o.donem || trTarih(o.yayin)))}
