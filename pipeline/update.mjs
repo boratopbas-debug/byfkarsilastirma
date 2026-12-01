@@ -41,6 +41,7 @@ async function req(url, opts = {}) {
       if (r.ok) return r;
       last = new Error(`HTTP ${r.status} ${url}`);
       if (r.status === 404) break;
+      if (r.status === 429) { await sleep(15000 * (i + 1)); continue; }
     } catch (e) { last = e; }
     if (i < tries - 1) await sleep(1500 * (i + 1));
   }
@@ -48,7 +49,7 @@ async function req(url, opts = {}) {
 }
 
 const tefasPost = async (ep, body) => {
-  const r = await req(`${TEFAS}/${ep}`, {
+  const r = await req(`${TEFAS}/${ep}`, { tries: 4,
     method: "POST", body: JSON.stringify(body),
     headers: { "Content-Type": "application/json", Accept: "*/*", Origin: "https://www.tefas.gov.tr", Referer: "https://www.tefas.gov.tr/tr/fon-verileri" }
   });
@@ -93,7 +94,7 @@ async function tefasGenel() {
     if (list.length > 5) {
       if (back === 0 || !globalThis.__alanlar) { globalThis.__alanlar = Object.keys(list[0]); log("TEFAS genel bilgi alanları:", globalThis.__alanlar.join(", ")); }
       const out = {};
-      for (const x of list) out[x.fonKodu] = { fiyat: fiyatAl(x), buyukluk: x.portfoyBuyukluk ?? null, yatirimci: x.kisiSayisi ?? null, pay: x.tedPaySayisi ?? null, tarih: tarihAl(x) };
+      for (const x of list) out[x.fonKodu] = { fiyat: fiyatAl(x), borsaFiyat: x.borsaBultenFiyat ?? null, buyukluk: x.portfoyBuyukluk ?? null, yatirimci: x.kisiSayisi ?? null, pay: x.tedPaySayisi ?? null, tarih: tarihAl(x) };
       return out;
     }
   }
@@ -129,15 +130,16 @@ async function fiyatGecmisi(prev) {
   try {
     const { out } = await tefasFiyatAraligi(new Date(bugun.getTime() - 14 * 864e5), bugun);
     aralikCalisiyor = Object.keys(out).length >= 3;
+    for (const [t, m] of Object.entries(out)) g[t] = { ...(g[t] || {}), ...m };
     log(`Fiyat aralık sorgusu: ${Object.keys(out).length} gün döndü`);
   } catch (e) { log("Fiyat aralık sorgusu hatası:", e.message); }
   let ok = 0, hata = 0;
   if (aralikCalisiyor) {
     for (let bas = bas0; bas <= bugun;) {
-      const bit = new Date(Math.min(bas.getTime() + 59 * 864e5, bugun.getTime()));
-      try { const { out } = await tefasFiyatAraligi(bas, bit); for (const [t, m] of Object.entries(out)) g[t] = { ...(g[t] || {}), ...m }; ok++; }
+      const bit = new Date(Math.min(bas.getTime() + 13 * 864e5, bugun.getTime()));
+      try { const { out } = await tefasFiyatAraligi(bas, bit); if (!Object.keys(out).length) log(`Fiyat ${ymd(bas)}–${ymd(bit)}: boş`); for (const [t, m] of Object.entries(out)) g[t] = { ...(g[t] || {}), ...m }; ok++; }
       catch (e) { hata++; log(`Fiyat ${ymd(bas)}–${ymd(bit)}: ${e.message}`); }
-      bas = new Date(bit.getTime() + 864e5); await sleep(400);
+      bas = new Date(bit.getTime() + 864e5); await sleep(2500);
     }
   } else {
     const gunler = [];
