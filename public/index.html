@@ -68,6 +68,40 @@ details>summary .sub{font-weight:400}
 .warn{background:#fff7e6;border:1px solid #f3d9a4;color:#7a5600;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
 .empty{padding:40px;text-align:center;color:var(--mute)}
 footer{color:var(--mute);font-size:12px;text-align:center;padding:20px}
+/* görünüm anahtarı */
+.gor{display:inline-flex;background:#2c3342;border-radius:9px;padding:3px;gap:2px}
+.gor button{border:0;background:transparent;color:#c8ccd4;padding:6px 12px;border-radius:7px;font-weight:600;font-size:13px}
+.gor button.on{background:#fff;color:var(--ink)}
+.gor button:hover:not(.on){background:#3a4255}
+html[data-gorunum="basit"] .pro-only{display:none!important}
+html[data-gorunum="pro"] .basit-only{display:none!important}
+tr.fark td{background:#fbfaf8;color:var(--mute);font-size:12.5px}
+.risk td{font-size:13px}
+/* basit görünüm */
+.intro{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.intro h3{margin:0 0 4px;font-size:14.5px}
+.intro p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
+.secim{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px;color:var(--mute);font-size:13.5px}
+.secim .seg button{padding:6px 12px;font-size:13px}
+.aciklama{color:var(--mute);font-size:13.5px;padding:0 18px 4px;max-width:80ch}
+.fk{display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(4,minmax(120px,1fr));gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid #f0eee9}
+.fk:last-child{border-bottom:0}
+.fk.osm{background:var(--acc2);box-shadow:inset 3px 0 0 var(--acc)}
+.fk .ad b{font-size:15.5px;display:block}
+.fk .ad span{color:var(--mute);font-size:12.5px}
+.fk .l{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.fk .v{font-size:17px;font-weight:650}
+.fk .h{font-size:12px;color:var(--mute)}
+.dots{display:inline-flex;gap:3px;vertical-align:middle;margin-right:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#e5e2dc}
+.dots i.d{background:var(--acc)}
+.benzer{padding:4px 18px 12px;color:var(--mute);font-size:13px}
+.uyari{background:#fff;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--mute);margin:18px 0}
+.sozluk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0}
+.sozluk dl{margin:0;padding:6px 18px 14px;display:grid;grid-template-columns:minmax(130px,200px) 1fr;gap:8px 18px;font-size:13.5px}
+.sozluk dt{font-weight:650}
+.sozluk dd{margin:0;color:var(--mute)}
+@media (max-width:760px){.fk{grid-template-columns:1fr 1fr}.fk .ad{grid-column:1/-1}main{padding:16px}}
 </style>
 </head>
 <body>
@@ -75,19 +109,37 @@ footer{color:var(--mute);font-size:12px;text-align:center;padding:20px}
   <div class="logo">OP</div>
   <div><h1>BYF Karşılaştırma</h1><div class="meta" id="meta">Yükleniyor…</div></div>
   <div class="sp"></div>
-  <button id="xls">Excel'e indir</button>
+  <div class="gor" role="group" aria-label="Görünüm"><button data-gor="basit">Basit</button><button data-gor="pro">Profesyonel</button></div>
+  <button id="xls" class="pro-only">Excel'e indir</button>
 </header>
 <main>
   <div id="uyari"></div>
+  <div class="intro basit-only">
+    <div><h3>BYF nedir?</h3><p>Borsa yatırım fonu, bir endeksi (örneğin en büyük 30 şirket ya da altın fiyatı) takip eden ve borsada hisse gibi alınıp satılan bir fondur. Tek alımla o endeksteki her şeye birden yatırım yapmış olursunuz.</p></div>
+    <div><h3>Bu sayfa ne işe yarar?</h3><p>Aynı endeksi birden fazla şirketin fonu izleyebilir. Burada bu fonları yan yana görürsünüz: ne kadar kazandırdılar, ne kadar büyükler, borsadaki fiyatları fonun gerçek değerine ne kadar yakın.</p></div>
+    <div><h3>Neye bakmalı?</h3><p>Aynı endeksi izleyen fonların getirisi birbirine yakın olmalıdır. Büyük fark varsa nedeni masraf, takip başarısı ya da fonun yeni olması olabilir. Büyük fonlar genelde borsada daha kolay alınıp satılır.</p></div>
+  </div>
   <div class="tabs" id="tabs"></div>
-  <div class="bar">
+  <div class="secim basit-only" id="secim"></div>
+  <div class="bar pro-only">
     <input type="search" id="ara" placeholder="Fon kodu, kurucu ya da endeks ara">
     <label><input type="checkbox" id="rakipli"> Sadece birden fazla fonun izlediği endeksler</label>
     <label><input type="checkbox" id="osm"> Sadece Osmanlı'nın olduğu endeksler</label>
   </div>
   <div id="icerik"><div class="empty">Veriler yükleniyor…</div></div>
+  <div class="basit-only">
+    <div class="uyari">Bu sayfa bilgilendirme amaçlıdır, yatırım tavsiyesi değildir. Geçmiş getiriler gelecekteki getirilerin göstergesi değildir. Fonların izahname, masraf ve risk bilgileri için KAP ve TEFAS'taki fon sayfalarına bakın.</div>
+    <details class="sozluk"><summary>Terimler sözlüğü</summary><dl>
+      <dt>Endeks</dt><dd>Belirli kurallarla seçilmiş bir varlık sepetinin (ör. en büyük 30 şirket) değerini gösteren gösterge. BYF bu sepeti taklit eder.</dd>
+      <dt>Getiri</dt><dd>Seçilen dönemde fonun değerindeki değişim. %10 getiri, 100 TL'nin 110 TL olduğu anlamına gelir.</dd>
+      <dt>Fon büyüklüğü</dt><dd>Fonda yatırımcıların toplam parası. Büyük fonlar borsada genelde daha kolay alınıp satılır.</dd>
+      <dt>Borsa fiyatı ve fon değeri</dt><dd>BYF'nin bir gerçek değeri (içindeki varlıkların değeri) bir de borsadaki alım-satım fiyatı vardır. İkisi normalde çok yakındır. Borsa fiyatı değerin üstündeyse "pahalı", altındaysa "ucuz" alınıyor demektir.</dd>
+      <dt>Risk değeri (1–7)</dt><dd>Fonun fiyatının ne kadar dalgalandığını gösteren resmi ölçek. 1 en düşük, 7 en yüksek dalgalanma.</dd>
+      <dt>Kaldıraçlı fon</dt><dd>Endeksin günlük hareketini katlayarak (ör. 2 kat) yansıtan fon. Kazanç da kayıp da büyür; uzun süre tutulduğunda sonuç endeksin 2 katından belirgin şekilde farklı olabilir.</dd>
+    </dl></details>
+  </div>
 </main>
-<footer>Getiri, fiyat, büyüklük ve yatırımcı sayısı: TEFAS · Fon içerikleri: KAP Portföy Dağılım Raporları · Getiriler tüm fonlar için aynı son tarihten, TEFAS günlük birim fiyatlarıyla hesaplanır (hücrenin üzerine gelince TEFAS'ın yayınladığı değer görünür) · Prim/iskonto: TEFAS borsa bülten fiyatının fon birim fiyatına (NAV) göre farkı.</footer>
+<footer><span class="pro-only">Getiri, fiyat, büyüklük ve yatırımcı sayısı: TEFAS · Fon içerikleri: KAP Portföy Dağılım Raporları · Getiriler tüm fonlar için aynı son tarihten, TEFAS günlük birim fiyatlarıyla hesaplanır (hücrenin üzerine gelince TEFAS'ın yayınladığı değer görünür) · Prim/iskonto: TEFAS borsa bülten fiyatının fon birim fiyatına (NAV) göre farkı · Volatilite, maks. düşüş ve grup sapması TEFAS günlük birim fiyatlarından, son 1 yıl (yoksa mevcut geçmiş) üzerinden hesaplanır. Yatırım tavsiyesi değildir.</span><span class="basit-only">Kaynak: TEFAS (fiyat, getiri, büyüklük) ve KAP (fon içerikleri) · Osmanlı Portföy</span></footer>
 
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 <script>
@@ -99,6 +151,26 @@ const DAGILIM_ADLARI = { hs: "Hisse senedi", yhs: "Yabancı hisse", dt: "Devlet 
 
 let V = null, F = { g: {} }, aktifTur = "Hisse endeksleri", siralama = {}, grafikDonem = {};
 const $ = s => document.querySelector(s);
+
+// ---------- görünüm: basit (halka açık) / profesyonel ----------
+// Seçim linkte (?g=pro / ?g=basit) ve tarayıcıda saklanır; link her zaman önceliklidir.
+const URLP = new URLSearchParams(location.search);
+let GOR = URLP.get("g") || (() => { try { return localStorage.getItem("byf_gorunum"); } catch { return null; } })() || "basit";
+if (!["basit", "pro"].includes(GOR)) GOR = "basit";
+let bDonem = "1Y", bTur = "Hisse endeksleri";
+if (URLP.get("t")) { aktifTur = bTur = URLP.get("t"); }
+function gorunumUygula() {
+  document.documentElement.dataset.gorunum = GOR;
+  document.querySelectorAll("[data-gor]").forEach(b => b.classList.toggle("on", b.dataset.gor === GOR));
+  const p = new URLSearchParams(location.search); p.set("g", GOR); p.set("t", GOR === "basit" ? bTur : aktifTur);
+  history.replaceState(null, "", "?" + p.toString() + location.hash);
+}
+document.querySelectorAll("[data-gor]").forEach(b => b.onclick = () => {
+  GOR = b.dataset.gor; try { localStorage.setItem("byf_gorunum", GOR); } catch {}
+  if (GOR === "basit" && aktifTur !== "Tümü") bTur = aktifTur; else if (GOR === "pro" && bTur !== "Tümü") aktifTur = bTur;
+  gorunumUygula(); if (V) ciz();
+});
+gorunumUygula();
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const nf = (x, d = 2) => x == null || isNaN(x) ? "" : x.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = x => x == null || isNaN(x) ? '<span class="na">–</span>' : `<span class="${x > 0 ? "pos" : x < 0 ? "neg" : ""}">${x > 0 ? "+" : ""}${nf(x)}%</span>`;
@@ -146,6 +218,8 @@ function sekmeler() {
 }
 
 function ciz() {
+  gorunumUygula();
+  if (GOR === "basit") { cizBasit(); return; }
   sekmeler();
   if (aktifTur === "Tümü") { $("#icerik").innerHTML = tumTablo(); bagla(); return; }
   const L = gruplar();
@@ -162,7 +236,52 @@ function getiriTablo(fonlar, id, endeksSutunu = false) {
   if (fonlar.length > 1) for (const d of DONEMLER) { const v = fonlar.map(f => f.getiri?.[d]).filter(x => x != null); if (v.length > 1) enIyi[d] = Math.max(...v); }
   const th = (k, t) => `<th data-s="${k}" data-id="${id}">${t}${s?.k === k ? (s.y > 0 ? " ↓" : " ↑") : ""}</th>`;
   return `<div class="scroll"><table><thead><tr>${th("kod", "Fon")}${endeksSutunu ? th("endeks", "Endeks") : ""}${th("buyukluk", "Büyüklük (TL)")}${th("fiyat", "NAV fiyat")}${th("prim", "Borsa fiyatı")}${th("primY", "Prim/iskonto")}${DONEMLER.map(d => th(d, DONEM_AD[d])).join("")}${th("risk", "Risk")}</tr></thead><tbody>${L.map(f => `
-    <tr class="${osmanli(f) ? "osm" : ""}" title="${esc(f.unvan)}"><td><span class="kod">${esc(f.kod)}</span><span class="kur">${esc(f.kurucu)}</span></td>${endeksSutunu ? `<td style="text-align:left">${esc(f.endeks)}</td>` : ""}<td>${mn(f.buyukluk)}</td><td>${nf(f.fiyat, 4)}</td><td>${nf(f.borsaFiyat, 2)}</td><td>${prim(f) == null ? '<span class="na">–</span>' : `<span class="${Math.abs(prim(f)) > 1 ? (prim(f) > 0 ? "pos" : "neg") : ""}">${prim(f) > 0 ? "+" : ""}${nf(prim(f))}%</span>`}</td>${DONEMLER.map(d => `<td class="${enIyi[d] != null && f.getiri?.[d] === enIyi[d] ? "best" : ""}" title="${f.getiriTefas?.[d] != null ? "TEFAS'ın yayınladığı: " + nf(f.getiriTefas[d]) + "%" : ""}">${pct(f.getiri?.[d])}</td>`).join("")}<td>${f.risk ?? ""}</td></tr>`).join("")}</tbody></table></div>`;
+    <tr class="${osmanli(f) ? "osm" : ""}" title="${esc(f.unvan)}"><td><span class="kod">${esc(f.kod)}</span><span class="kur">${esc(f.kurucu)}</span></td>${endeksSutunu ? `<td style="text-align:left">${esc(f.endeks)}</td>` : ""}<td>${mn(f.buyukluk)}</td><td>${nf(f.fiyat, 4)}</td><td>${nf(f.borsaFiyat, 2)}</td><td>${prim(f) == null ? '<span class="na">–</span>' : `<span class="${Math.abs(prim(f)) > 1 ? (prim(f) > 0 ? "pos" : "neg") : ""}">${prim(f) > 0 ? "+" : ""}${nf(prim(f))}%</span>`}</td>${DONEMLER.map(d => `<td class="${enIyi[d] != null && f.getiri?.[d] === enIyi[d] ? "best" : ""}" title="${f.getiriTefas?.[d] != null ? "TEFAS'ın yayınladığı: " + nf(f.getiriTefas[d]) + "%" : ""}">${pct(f.getiri?.[d])}</td>`).join("")}<td>${f.risk ?? ""}</td></tr>`).join("")}${!endeksSutunu && fonlar.length > 1 ? farkSatiri(fonlar) : ""}</tbody></table></div>`;
+}
+// Aynı endeksi izleyen fonlar arasında en iyi − en kötü getiri: takip/masraf farkının kaba ölçüsü
+function farkSatiri(fonlar) {
+  const td = d => { const v = fonlar.map(f => f.getiri?.[d]).filter(x => x != null); return `<td>${v.length > 1 ? nf(Math.max(...v) - Math.min(...v)) + " puan" : '<span class="na">–</span>'}</td>`; };
+  const pr = fonlar.map(prim).filter(x => x != null);
+  return `<tr class="fark" title="Aynı endeksi izleyen fonlar arasında en yüksek ve en düşük getiri farkı"><td>En iyi − en kötü</td><td></td><td></td><td></td><td>${pr.length > 1 ? nf(Math.max(...pr) - Math.min(...pr)) + " puan" : ""}</td>${DONEMLER.map(td).join("")}<td></td></tr>`;
+}
+
+// ---------- risk ve takip (günlük fiyatlardan) ----------
+function riskOlc(fonlar) {
+  const tar = Object.keys(F.g || {}).sort();
+  if (tar.length < 30) return null;
+  const bas = new Date(new Date(tar[tar.length - 1]).getTime() - 366 * 864e5).toISOString().slice(0, 10);
+  const T = tar.filter(t => t >= bas);
+  const R = {}; // kod → {t: günlük getiri}
+  for (const f of fonlar) {
+    const r = {};
+    for (let i = 1; i < T.length; i++) { const a = F.g[T[i - 1]]?.[f.kod], b = F.g[T[i]]?.[f.kod]; if (a > 0 && b > 0) r[T[i]] = b / a - 1; }
+    R[f.kod] = r;
+  }
+  const std = a => { if (a.length < 2) return null; const m = a.reduce((s, x) => s + x, 0) / a.length; return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+  const out = {};
+  for (const f of fonlar) {
+    const rs = Object.values(R[f.kod]);
+    const px = T.map(t => F.g[t]?.[f.kod]).filter(x => x > 0);
+    let tepe = 0, mdd = 0; for (const p of px) { tepe = Math.max(tepe, p); mdd = Math.min(mdd, p / tepe - 1); }
+    let te = null, nOrt = 0;
+    if (fonlar.length > 1) {
+      const fark = [];
+      for (const [t, r] of Object.entries(R[f.kod])) {
+        const dig = fonlar.filter(g => g !== f).map(g => R[g.kod][t]).filter(x => x != null);
+        if (dig.length) fark.push(r - dig.reduce((s, x) => s + x, 0) / dig.length);
+      }
+      nOrt = fark.length; if (nOrt >= 20) te = std(fark) * Math.sqrt(252) * 100;
+    }
+    out[f.kod] = { n: rs.length, vol: rs.length >= 20 ? std(rs) * Math.sqrt(252) * 100 : null, mdd: px.length >= 20 ? mdd * 100 : null, te, nOrt, ilk: T.find(t => F.g[t]?.[f.kod] > 0) };
+  }
+  return out;
+}
+function riskTablo(fonlar) {
+  const M = riskOlc(fonlar); if (!M) return "";
+  const v = x => x == null ? '<span class="na">–</span>' : nf(x) + "%";
+  return `<details class="pro-only"><summary>Risk ve takip <span class="sub">son 1 yıl, TEFAS günlük fiyat · volatilite yıllık · grup sapması: fonun günlük getirisinin diğer fonların ortalamasından farkının yıllık standart sapması</span></summary>
+    <div class="scroll"><table class="risk"><thead><tr><th>Fon</th><th>Gün</th><th>Volatilite</th><th>Maks. düşüş</th>${fonlar.length > 1 ? "<th>Grup sapması</th>" : ""}</tr></thead><tbody>${fonlar.map(f => { const m = M[f.kod]; return `<tr class="${osmanli(f) ? "osm" : ""}"><td><span class="kod">${esc(f.kod)}</span><span class="kur">${esc(f.kurucu)}</span></td><td>${m.n}${m.ilk && m.n < 240 ? ` <span class="kur">(${trTarih(m.ilk)}'den)</span>` : ""}</td><td>${v(m.vol)}</td><td>${m.mdd == null ? '<span class="na">–</span>' : `<span class="neg">${nf(m.mdd)}%</span>`}</td>${fonlar.length > 1 ? `<td>${v(m.te)}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>
+    <div class="note">Grup sapması düşükse fon endeksi diğerleriyle aynı şekilde izliyor demektir; yüksek değer takip farkına, farklı portföy yapısına (ör. model portföy) ya da az işlem günü olmasına işaret eder.</div></details>`;
 }
 const prim = f => f.borsaFiyat > 0 && f.fiyat > 0 ? (f.borsaFiyat / f.fiyat - 1) * 100 : null;
 const deger = (f, k) => k === "primY" ? prim(f) : k === "prim" ? f.borsaFiyat : DONEMLER.includes(k) ? f.getiri?.[k] : k === "kod" ? f.kod : k === "endeks" ? f.endeks : f[k];
@@ -177,13 +296,15 @@ function tumTablo() {
 }
 
 // ---------- fiyat grafiği ----------
-function grafik(fonlar, id) {
+function grafik(fonlar, id, basit = false) {
   const tar = Object.keys(F.g || {}).sort();
   if (tar.length < 5) return "";
-  const d = grafikDonem[id] || "6A";
-  const gun = { "1A": 31, "3A": 92, "6A": 183, "1Y": 366 }[d];
+  const d = grafikDonem[id] || (basit ? ({ "1A": "1A", "3A": "3A", "6A": "6A" }[bDonem] || "1Y") : "6A");
+  // Getiri hesabıyla aynı kural: başlangıç, hedef tarihteki ya da hemen öncesindeki işlem günü
+  const gun = { "1A": 30, "3A": 91, "6A": 182, "1Y": 365 }[d];
   const bas = new Date(new Date(tar[tar.length - 1]).getTime() - gun * 864e5).toISOString().slice(0, 10);
-  const T = tar.filter(t => t >= bas);
+  const ilk = tar.filter(t => t <= bas).pop() || tar[0];
+  const T = tar.filter(t => t >= ilk);
   let ri = 1;
   const seri = fonlar.map(f => {
     const i = osmanli(f) ? 0 : ri++;
@@ -202,14 +323,15 @@ function grafik(fonlar, id) {
   const ticks = [0, 1, 2, 3, 4].map(i => lo + i * adim);
   const xt = [0, Math.floor(T.length / 2), T.length - 1].map(i => T[i]);
   const svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${yi(v)}" y2="${yi(v)}" stroke="#eee" vector-effect="non-scaling-stroke"/><text x="${pl - 6}" y="${yi(v) + 4}" font-size="11" text-anchor="end" fill="#8a8f99">${nf(v, 0)}%</text>`).join("")}
+    ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${yi(v)}" y2="${yi(v)}" stroke="#eee" vector-effect="non-scaling-stroke"/><text x="${pl - 6}" y="${yi(v) + 4}" font-size="11" text-anchor="end" fill="#8a8f99">${basit ? nf(100 + v, 0) + " TL" : nf(v, 0) + "%"}</text>`).join("")}
     <line x1="${pl}" x2="${W - pr}" y1="${yi(0)}" y2="${yi(0)}" stroke="#bbb" vector-effect="non-scaling-stroke"/>
     ${xt.map((t, i) => `<text x="${xi(t)}" y="${H - 5}" font-size="11" fill="#8a8f99" text-anchor="${["start", "middle", "end"][i]}">${trTarih(t)}</text>`).join("")}
     ${seri.map(s => `<polyline fill="none" stroke="${s.renk}" stroke-width="${osmanli(s.f) ? 2.6 : 1.6}" vector-effect="non-scaling-stroke" points="${s.pts.map(([t, v]) => `${xi(t).toFixed(1)},${yi(v).toFixed(1)}`).join(" ")}"/>`).join("")}
   </svg>`;
-  return `<div class="sec"><h3>Fiyat performansı</h3><div class="seg">${["1A", "3A", "6A", "1Y"].map(x => `<button data-g="${id}" data-d="${x}" class="${x === d ? "on" : ""}">${x}</button>`).join("")}</div></div>
+  const DAD = { "1A": "1 ay", "3A": "3 ay", "6A": "6 ay", "1Y": "1 yıl" };
+  return `<div class="sec"><h3>${basit ? `${DAD[d]} önce 100 TL yatırsaydınız` : "Fiyat performansı"}</h3><div class="seg">${["1A", "3A", "6A", "1Y"].map(x => `<button data-g="${id}" data-d="${x}" class="${x === d ? "on" : ""}">${basit ? DAD[x] : x}</button>`).join("")}</div></div>
     <div class="chart">${svg}</div>
-    <div class="legend">${seri.map(s => `<span><i style="background:${s.renk}"></i>${esc(s.f.kod)} ${pct(s.pts[s.pts.length - 1][1])}${s.gec ? ` <small>(${trTarih(s.gec)}'den)</small>` : ""}</span>`).join("")}</div>`;
+    <div class="legend">${seri.map(s => { const son = s.pts[s.pts.length - 1][1]; return `<span><i style="background:${s.renk}"></i>${esc(s.f.kod)} ${basit ? `<b class="${son > 0 ? "pos" : son < 0 ? "neg" : ""}">${nf(100 + son, 1)} TL</b>` : pct(son)}${s.gec ? ` <small>(${trTarih(s.gec)}'den${basit ? ", fon daha yeni" : ""})</small>` : ""}</span>`; }).join("")}</div>`;
 }
 
 // ---------- içerik karşılaştırma ----------
@@ -307,7 +429,93 @@ function kart(g, i) {
   const osm = g.fonlar.find(osmanli);
   const pay = osm && top ? ` · Osmanlı payı %${nf((osm.buyukluk || 0) / top * 100, 1)}` : "";
   return `<div class="card"><div class="hd"><h2>${esc(g.endeks)}</h2><span class="sub">${g.fonlar.length} fon · toplam ${mn(top)} TL${pay}</span></div>
-    <div class="bd">${getiriTablo(g.fonlar, id)}${grafik(g.fonlar, id)}${icerikBolumu(g, id)}</div></div>`;
+    <div class="bd">${getiriTablo(g.fonlar, id)}${grafik(g.fonlar, id)}${riskTablo(g.fonlar)}${icerikBolumu(g, id)}</div></div>`;
+}
+
+// ================= BASİT GÖRÜNÜM (halka açık) =================
+const TUR_SADE = { "Tümü": "Hepsi", "Hisse endeksleri": "Türk hisseleri", "Kıymetli maden": "Altın ve gümüş", "Para piyasası (TLREF)": "TL faiz getirisi", "Döviz": "Döviz", "Diğer": "Diğer" };
+const TUR_ACIK = {
+  "Hisse endeksleri": "Borsa İstanbul şirketlerinden oluşan endeksleri izleyen fonlar. Getiri potansiyeli yüksek, fiyatı da en çok dalgalanan grup.",
+  "Kıymetli maden": "Altın ya da gümüş fiyatını izleyen fonlar. Fiyatları hem madenin dünya fiyatına hem dolar/TL kuruna bağlıdır.",
+  "Para piyasası (TLREF)": "Türk lirası gecelik faizini izleyen fonlar. Mevduata benzer şekilde her gün küçük ve düzenli değer kazanır, dalgalanması düşüktür.",
+  "Döviz": "Döviz kurunu izleyen fonlar. TL karşısında dövizin değeri ne kadar değişirse fon da o kadar değişir.",
+  "Diğer": ""
+};
+const ENDEKS_ACIK = {
+  "BIST 30": "Borsa İstanbul'un en büyük ve en çok işlem gören 30 şirketi.",
+  "BIST 100 (model portföy)": "Borsa İstanbul'un en büyük 100 şirketi. Fon endeksi birebir değil, onu temsil eden daha az sayıda hisseden oluşan bir model portföyle izler.",
+  "BIST Katılım 30": "Faizsiz finans (katılım) ilkelerine uygun en büyük 30 şirket.",
+  "BIST Katılım 30 Eşit Ağırlıklı": "Katılım ilkelerine uygun 30 şirket; her birine eşit pay verilir, büyük şirketlerin ağırlığı sınırlanır.",
+  "BIST Katılım 100 (model portföy)": "Katılım ilkelerine uygun 100 şirket, bir model portföyle izlenir.",
+  "BIST TLREF": "Türk lirası gecelik referans faiz oranı. Her gün faiz kadar değer kazanır; mevduata benzer, düşük dalgalanmalı bir TL yatırımı.",
+  "BIST TLREFK (katılım)": "TLREF'in faizsiz (katılım) karşılığı. Getiriyi kira sertifikası gibi faizsiz araçlardan sağlar.",
+  "Altın": "Gram altının TL fiyatı. Altının dünya fiyatı ve dolar/TL kuru ile birlikte hareket eder.",
+  "Gümüş": "Gümüşün TL fiyatı. Altından daha dalgalıdır.",
+  "Döviz": "ABD dolarının TL karşısındaki değeri.",
+  "BIST Banka Dışı Likit 10": "Bankalar hariç, borsada en çok işlem gören 10 şirket.",
+  "BIST Likit Banka": "Borsada en çok işlem gören banka hisseleri. Tek sektöre bağlı olduğu için dalgalanması yüksektir.",
+  "BIST Temettü 25": "Düzenli olarak kâr payı (temettü) dağıtan 25 şirket.",
+  "BIST 30 Kaldıraçlı 2x": "BIST 30'un günlük hareketinin yaklaşık iki katı. Kazanç da kayıp da iki kat büyür; kısa vadeli kullanım için tasarlanmıştır, risklidir.",
+  "Değer Temalı 25": "Değer yatırımı yaklaşımıyla (kârına ve varlığına göre fiyatı görece düşük) seçilen 25 şirket.",
+  "BIST GYO (kâr payı ödeyen)": "Kâr payı dağıtan gayrimenkul yatırım ortaklıkları; gayrimenkul sektörüne borsa üzerinden yatırım.",
+  "Temiz Enerji": "Temiz ve yenilenebilir enerji alanında faaliyet gösteren şirketler.",
+  "BIST 30 Eşit Ağırlıklı": "BIST 30 şirketleri, her birine eşit pay verilerek. Tek bir büyük şirketin etkisi sınırlıdır.",
+  "BIST 50-30": "BIST 50'de olup BIST 30'a girmeyen, orta büyüklükteki 20 şirket.",
+  "BIST Sürdürülebilirlik 25": "Çevre, toplum ve yönetişim (sürdürülebilirlik) puanı yüksek 25 şirket.",
+  "Risk Eşit Banka Dışı 20": "Bankalar hariç 20 şirket; her birinin fon riskine katkısı eşit olacak şekilde pay verilir.",
+  "Yıldız Pazar Teknoloji ve İletişim 10": "Borsa İstanbul Yıldız Pazar'daki teknoloji ve iletişim şirketlerinden 10'u."
+};
+const BDON = [["1A", "1 ay"], ["3A", "3 ay"], ["6A", "6 ay"], ["YB", "Yılbaşından beri"], ["1Y", "1 yıl"]];
+const riskAd = r => r == null ? "" : r <= 2 ? "Düşük" : r <= 4 ? "Orta" : r <= 6 ? "Yüksek" : "Çok yüksek";
+const tlSade = x => x == null ? "–" : x >= 1e9 ? nf(x / 1e9, 1) + " milyar TL" : nf(x / 1e6, 0) + " milyon TL";
+function primSade(f) {
+  const p = prim(f);
+  if (p == null) return { v: "–", h: "Borsa fiyatı yok" };
+  if (Math.abs(p) < 0.3) return { v: "Değerine yakın", h: `fark %${nf(Math.abs(p))}` };
+  return p > 0 ? { v: `%${nf(p, 1)} pahalı`, h: "borsa fiyatı fon değerinin üstünde" } : { v: `%${nf(-p, 1)} ucuz`, h: "borsa fiyatı fon değerinin altında" };
+}
+function fonSatiri(f) {
+  const g = f.getiri?.[bDonem], dAd = BDON.find(x => x[0] === bDonem)[1].toLocaleLowerCase("tr");
+  const ps = primSade(f);
+  const getiri = g == null
+    ? `<div class="v na">–</div><div class="h">fon ${{ "1A": "1 aydan", "3A": "3 aydan", "6A": "6 aydan", "YB": "yılbaşından", "1Y": "1 yıldan" }[bDonem]} daha yeni</div>`
+    : `<div class="v ${g > 0 ? "pos" : g < 0 ? "neg" : ""}">${g > 0 ? "+" : ""}${nf(g, 1)}%</div><div class="h">100 TL → ${nf(100 + g, 1)} TL</div>`;
+  return `<div class="fk ${osmanli(f) ? "osm" : ""}">
+    <div class="ad"><b>${esc(f.kod)}</b><span>${esc(f.kurucu)}</span></div>
+    <div><div class="l">Getiri (${esc(dAd)})</div>${getiri}</div>
+    <div><div class="l">Fon büyüklüğü</div><div class="v">${tlSade(f.buyukluk)}</div></div>
+    <div><div class="l">Borsa fiyatı</div><div class="v" style="font-size:15px">${ps.v}</div><div class="h">${ps.h}</div></div>
+    <div><div class="l">Risk</div><div class="v" style="font-size:14px">${f.risk ? `<span class="dots">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= f.risk ? "d" : ""}"></i>`).join("")}</span>${riskAd(f.risk)}` : '<span class="na">–</span>'}</div><div class="h">${f.risk ? `7 üzerinden ${f.risk}` : ""}</div></div>
+  </div>`;
+}
+function benzerlik(g) {
+  if (g.fonlar.length < 2) return "";
+  const { ort } = icerikMatris(g.fonlar);
+  const L = Object.entries(ort).sort((a, b) => b[1] - a[1]);
+  if (!L.length) return "";
+  const yaz = ([k, v]) => { const [a, b] = k.split("|"); return `<b>${esc(a)}</b> ile <b>${esc(b)}</b> hisselerinin %${nf(v, 0)}'i ortak`; };
+  return `<div class="benzer">Fonlar ne kadar benzer? ${L.slice(0, 3).map(yaz).join(" · ")}. Oran %100'e yakınsa fonlar neredeyse aynı şeyi tutuyor demektir.</div>`;
+}
+function cizBasit() {
+  const say = {};
+  for (const f of Object.values(V.fonlar)) { say[f.tur] = (say[f.tur] || 0) + 1; say["Tümü"] = (say["Tümü"] || 0) + 1; }
+  if (!say[bTur]) bTur = "Hisse endeksleri";
+  $("#tabs").innerHTML = TUR_SIRA.filter(t => say[t]).map(t => `<span class="tab ${t === bTur ? "on" : ""}" data-bt="${esc(t)}">${esc(TUR_SADE[t] || t)}<small>${say[t]}</small></span>`).join("");
+  $("#secim").innerHTML = `Getiri dönemi <span class="seg">${BDON.map(([k, a]) => `<button data-bd="${k}" class="${k === bDonem ? "on" : ""}">${a}</button>`).join("")}</span>${TUR_ACIK[bTur] ? `<span>${esc(TUR_ACIK[bTur])}</span>` : ""}`;
+  const G = {};
+  for (const f of Object.values(V.fonlar)) { if (bTur !== "Tümü" && f.tur !== bTur) continue; (G[f.endeks] ||= { endeks: f.endeks, tur: f.tur, fonlar: [] }).fonlar.push(f); }
+  const L = Object.values(G);
+  for (const g of L) g.fonlar.sort((a, b) => (b.buyukluk || 0) - (a.buyukluk || 0));
+  L.sort((a, b) => b.fonlar.length - a.fonlar.length || b.fonlar.reduce((s, f) => s + (f.buyukluk || 0), 0) - a.fonlar.reduce((s, f) => s + (f.buyukluk || 0), 0));
+  $("#icerik").innerHTML = L.map((g, i) => {
+    const id = "b" + i;
+    return `<div class="card"><div class="hd"><h2>${esc(g.endeks)}</h2><span class="sub">${g.fonlar.length > 1 ? `${g.fonlar.length} fon bu endeksi izliyor` : "Bu endeksi izleyen tek fon"}</span></div>
+      ${ENDEKS_ACIK[g.endeks] ? `<div class="aciklama" style="padding-top:10px">${esc(ENDEKS_ACIK[g.endeks])}</div>` : ""}
+      <div class="bd">${g.fonlar.map(fonSatiri).join("")}${grafik(g.fonlar, id, true)}${benzerlik(g)}</div></div>`;
+  }).join("") || `<div class="empty">Bu grupta fon yok.</div>`;
+  document.querySelectorAll("[data-bt]").forEach(t => t.onclick = () => { bTur = t.dataset.bt; grafikDonem = {}; ciz(); });
+  document.querySelectorAll("[data-bd]").forEach(b => b.onclick = () => { bDonem = b.dataset.bd; grafikDonem = {}; ciz(); });
+  document.querySelectorAll("button[data-g]").forEach(b => b.onclick = () => { grafikDonem[b.dataset.g] = b.dataset.d; ciz(); });
 }
 
 function bagla() {
@@ -341,6 +549,9 @@ $("#xls").onclick = () => {
     for (const r of rows.filter(r => r.hisse).sort((a, b) => b.ort - a.ort)) mx.push({ "Endeks": e, "Hisse": r.ad, ...Object.fromEntries(L.map(f => [f.kod, +(r.w[f.kod] || 0).toFixed(4)])), "Ortalama": +r.ort.toFixed(4), "Fark": +r.fark.toFixed(4) });
   }
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mx), "Hisse karşılaştırma");
+  const rk = [];
+  for (const [e, L] of Object.entries(G)) { const M = riskOlc(L); if (!M) continue; for (const f of L) { const m = M[f.kod]; rk.push({ "Endeks": e, "Fon": f.kod, "Kurucu": f.kurucu, "Gün": m.n, "Volatilite yıllık (%)": m.vol == null ? null : +m.vol.toFixed(2), "Maks. düşüş (%)": m.mdd == null ? null : +m.mdd.toFixed(2), "Grup sapması yıllık (%)": m.te == null ? null : +m.te.toFixed(2) }); } }
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rk), "Risk ve takip");
   XLSX.writeFile(wb, `BYF_karsilastirma_${(V.fiyatTarihi || "").slice(0, 10)}.xlsx`);
 };
 
