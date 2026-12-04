@@ -1,5 +1,5 @@
 {
- "zaman": "2026-12-04T16:05:07.412Z",
+ "zaman": "2026-12-04T23:21:25.495Z",
  "log": [
   "TEFAS: 38 BYF",
   "TEFAS genel bilgi alanları: fonKodu, fonUnvan, tarih, fiyat, tedPaySayisi, kisiSayisi, portfoyBuyukluk, borsaBultenFiyat, rn",
@@ -8,14 +8,7 @@
   "Fiyat geçmişi: 277 gün (2 istek başarılı, 0 hata, yöntem: aralık)",
   "KAP bildirim alanları: publishDate, fundCode, kapTitle, isOldKap, disclosureClass, disclosureType, disclosureCategory, summary, subject, relatedStocks, year, ruleType, period, disclosureIndex, isLate, stockCodes, hasMultiLanguageSupport, attachmentCount, modifyStatus",
   "KAP tür filtresi [\"BYF\"]: 88 rapor, 36 fon",
-  "KAP: 36 fonun raporu var, 8 tanesi okunacak",
-  "  OPE: 28 kalem, toplam %100.01 (iyi)",
-  "  ODY: 28 kalem, toplam %99.99 (iyi)",
-  "  OPK: 38 kalem, toplam %99.99 (iyi)",
-  "  OHY: 31 kalem, toplam %102.22 (iyi)",
-  "  OAK: 5 kalem, toplam %100 (iyi)",
-  "  BTL: 5 kalem, toplam %100 (iyi)",
-  "  OHS: 33 kalem, toplam %100.02 (iyi)",
+  "KAP: 36 fonun raporu var, 1 tanesi okunacak",
   "  NBS: 0 kalem, toplam %0 (zayif)"
  ]
 }
