@@ -1,11 +1,11 @@
 {
- "zaman": "2026-12-17T20:38:53.410Z",
+ "zaman": "2026-12-18T14:00:59.016Z",
  "log": [
   "TEFAS: 38 BYF",
   "TEFAS genel bilgi alanları: fonKodu, fonUnvan, tarih, fiyat, tedPaySayisi, kisiSayisi, portfoyBuyukluk, borsaBultenFiyat, rn",
-  "TEFAS fiyat satırı örneği: {\"fonKodu\":\"BLH\",\"fonUnvan\":\"AK PORTFÖY BIST LİKİT BANKA ENDEKSİ HİSSE SENEDİ YOĞUN BORSA YATIRIM FONU\",\"tarih\":\"2026-12-17\",\"fiyat\":39.073292,\"tedPaySayisi\":62200000,\"kisiSayisi\":0,\"portfoyBuyukluk\":2430358731.5,\"borsaBultenFiyat\":39.02,\"rn\":1}",
+  "TEFAS fiyat satırı örneği: {\"fonKodu\":\"BLH\",\"fonUnvan\":\"AK PORTFÖY BIST LİKİT BANKA ENDEKSİ HİSSE SENEDİ YOĞUN BORSA YATIRIM FONU\",\"tarih\":\"2026-12-18\",\"fiyat\":39.6532,\"tedPaySayisi\":62200000,\"kisiSayisi\":0,\"portfoyBuyukluk\":2466429016.07,\"borsaBultenFiyat\":39.56,\"rn\":1}",
   "Fiyat aralık sorgusu: 11 gün döndü",
-  "Fiyat geçmişi: 277 gün (3 istek başarılı, 0 hata, yöntem: aralık)",
+  "Fiyat geçmişi: 277 gün (2 istek başarılı, 0 hata, yöntem: aralık)",
   "KAP bildirim alanları: publishDate, fundCode, kapTitle, isOldKap, disclosureClass, disclosureType, disclosureCategory, summary, subject, relatedStocks, year, ruleType, period, disclosureIndex, isLate, stockCodes, hasMultiLanguageSupport, attachmentCount, modifyStatus",
   "KAP tür filtresi [\"BYF\"]: 88 rapor, 36 fon",
   "KAP: 36 fonun raporu var, 1 tanesi okunacak",
